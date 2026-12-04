@@ -77,3 +77,12 @@ Ogni voce riporta: cosa si è deciso, perché, cosa costa se è sbagliata.
   si fanno sugli indirizzi di anteprima di Vercel. Le chiavi non passano dalla chat né
   dall'ambiente di sviluppo cloud.
 - **Se sbagliata:** prove più lente (~1 minuto per pubblicazione), nessun rischio di sicurezza.
+
+## 2026-12-04 — Passo 1: scelte tecniche dell'accesso
+- **Elenco indirizzi nel database** (`allowed_emails`), controllato due volte: alla creazione
+  dell'account (hook "Before User Created" di Supabase) e a ogni pagina protetta
+  (`is_current_user_allowed()`), così togliere un indirizzo blocca anche un account esistente.
+- **Cache Components di Next.js disattivato:** tutte le pagine sono private e personali, quindi
+  la cache statica non porta vantaggi e complicherebbe il codice dell'accesso.
+- **Server Vercel a Francoforte** (`vercel.json`, regione `fra1`): elaborazione in UE.
+- **Se sbagliate:** basso costo; si cambiano in un punto.
