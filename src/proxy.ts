@@ -11,7 +11,7 @@ import { getSupabasePublicConfig } from "@/lib/supabase/config";
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   // Anti-caching headers Supabase asks for whenever auth cookies change.
-  let authCacheHeaders: Record<string, string> = {};
+  const authCacheHeaders: Record<string, string> = {};
   const { url, publishableKey } = getSupabasePublicConfig();
 
   const supabase = createServerClient(url, publishableKey, {
@@ -25,7 +25,7 @@ export async function proxy(request: NextRequest) {
         cookiesToSet.forEach(({ name, value, options }) =>
           response.cookies.set(name, value, options),
         );
-        authCacheHeaders = headers;
+        Object.assign(authCacheHeaders, headers);
         Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value));
       },
     },

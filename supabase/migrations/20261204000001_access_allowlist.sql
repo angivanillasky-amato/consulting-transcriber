@@ -33,6 +33,7 @@ begin
   return jsonb_build_object(
     'error', jsonb_build_object(
       'http_code', 403,
+      -- Keep in sync with HOOK_REFUSAL_MESSAGE in src/app/auth/callback/route.ts.
       'message', 'Indirizzo non autorizzato.'
     )
   );
