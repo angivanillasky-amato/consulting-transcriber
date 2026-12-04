@@ -66,3 +66,14 @@ Ogni voce riporta: cosa si è deciso, perché, cosa costa se è sbagliata.
 ## 2026-12-04 — Caratteri di sistema invece di Google Fonts
 - **Perché:** nessuno scaricamento esterno di font, più privacy e velocità.
 - **Se sbagliata:** solo aspetto grafico, si cambia in un punto (`globals.css`).
+
+## 2026-12-04 — D7: regola "Accesso" di CLAUDE.md aggiornata
+- **Deciso:** accesso con Google tramite Supabase Auth, limitato a un elenco di indirizzi.
+- **Perché:** la regola precedente (dominio aziendale Workspace/365) contraddiceva l'uso di Gmail.
+- **Se sbagliata:** nessun rischio; se si passa a Workspace si torna alla regola sul dominio.
+
+## 2026-12-04 — D8: chiavi Supabase solo nelle impostazioni di Vercel
+- **Deciso:** il titolare inserisce le chiavi nel progetto Vercel; le prove con chiavi vere
+  si fanno sugli indirizzi di anteprima di Vercel. Le chiavi non passano dalla chat né
+  dall'ambiente di sviluppo cloud.
+- **Se sbagliata:** prove più lente (~1 minuto per pubblicazione), nessun rischio di sicurezza.

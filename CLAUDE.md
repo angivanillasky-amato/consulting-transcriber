@@ -44,9 +44,10 @@
 - Verifica ogni schermata anche su telefono prima di considerarla finita.
 
 ## Accesso
-- L'applicazione è accessibile solo dopo l'autenticazione con account aziendali
-  Google Workspace o Microsoft 365, tramite Supabase Auth.
-- Limita l'accesso agli indirizzi del dominio aziendale.
+- L'applicazione è accessibile solo dopo l'autenticazione con un account Google,
+  tramite Supabase Auth.
+- Limita l'accesso a un elenco esplicito di indirizzi autorizzati
+  (il titolare usa Gmail personale, non un dominio aziendale: vedi docs/decisions.md).
 - Nessuna pagina con dati deve essere raggiungibile senza accesso.
 
 ## Sicurezza
