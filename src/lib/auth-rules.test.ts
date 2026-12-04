@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import { getSafeRedirectPath, isPublicPath } from "./auth-rules";
 
 describe("isPublicPath", () => {
-  it.each(["/login", "/auth/callback", "/privacy"])("allows %s without login", (path) => {
-    expect(isPublicPath(path)).toBe(true);
-  });
+  it.each(["/login", "/auth/callback", "/auth/signout", "/privacy"])(
+    "allows %s without login",
+    (path) => {
+      expect(isPublicPath(path)).toBe(true);
+    },
+  );
 
-  it.each(["/", "/admin", "/transcriptions/123", "/login-fake", "/auth", "/auth/signout"])(
+  it.each(["/", "/admin", "/transcriptions/123", "/login-fake", "/authx"])(
     "requires login for %s",
     (path) => {
       expect(isPublicPath(path)).toBe(false);
@@ -36,6 +39,9 @@ describe("getSafeRedirectPath", () => {
     "transcriptions",
     "/login",
     "/auth/callback?code=x",
+    "/auth/signout",
+    "/..//evil.example",
+    "/%2e%2e//evil.example",
   ])("falls back to home for %s", (value) => {
     expect(getSafeRedirectPath(value)).toBe("/");
   });

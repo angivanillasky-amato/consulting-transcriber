@@ -5,8 +5,8 @@ Le chiavi si inseriscono **solo** nelle impostazioni dei servizi: mai in chat, m
 ## A. Vercel (pubblicazione)
 1. Vai su vercel.com e accedi con GitHub.
 2. **Add New… → Project** → importa `consulting-transcriber`.
-3. Non inserire ancora variabili: premi **Deploy** (la prima pubblicazione darà errore
-   perché mancano le chiavi Supabase: è normale).
+3. Non inserire ancora variabili: premi **Deploy**. La pubblicazione riesce, ma l'app
+   non funziona finché non aggiungi le chiavi Supabase (punto D): è normale.
 4. Annota l'indirizzo del progetto, per esempio `consulting-transcriber.vercel.app`.
 
 ## B. Supabase (database e accesso)
@@ -21,28 +21,33 @@ Le chiavi si inseriscono **solo** nelle impostazioni dei servizi: mai in chat, m
    ```
 4. **Authentication → Hooks → Add hook → Before User Created**
    → tipo **Postgres** → schema `public` → funzione `hook_before_user_created` → salva.
-5. **Authentication → Sign In / Providers**: disattiva **Email** (si entra solo con Google).
+5. **Authentication → Sign In / Providers**:
+   - disattiva **Email** (si entra solo con Google);
+   - lascia **disattivati** gli accessi anonimi (Anonymous sign-ins);
+   - lascia **attivo** "Allow new users to sign up": serve al tuo primo accesso con Google
+     (gli indirizzi fuori elenco vengono comunque rifiutati dal punto 4).
 
 ## C. Google (credenziali per "Accedi con Google")
 1. Vai su console.cloud.google.com → crea un progetto (es. "Trascrizioni").
-2. **APIs & Services → OAuth consent screen**: tipo **External**, nome app,
-   tua email di supporto; in **Test users** aggiungi il tuo indirizzo Gmail.
-3. **APIs & Services → Credentials → Create credentials → OAuth client ID**
+2. Menu → **Google Auth Platform** → **Get started**: nome app, tua email di supporto,
+   tipo di pubblico **External**.
+3. **Audience**: lascia lo stato su **Testing** (è voluto: fa da secondo elenco di accesso)
+   e in **Test users** aggiungi il tuo indirizzo Gmail.
+4. **Clients → Create client**
    - Application type: **Web application**.
    - Authorized redirect URIs: `https://<ID-PROGETTO>.supabase.co/auth/v1/callback`
      (l'indirizzo esatto lo trovi in Supabase → Authentication → Sign In / Providers → Google).
-4. Copia **Client ID** e **Client secret** e incollali in
+5. Copia **Client ID** e **Client secret** e incollali in
    Supabase → **Authentication → Sign In / Providers → Google** → attiva → salva.
 
 ## D. Collegare Supabase e Vercel
 1. Supabase → **Authentication → URL Configuration**:
    - Site URL: `https://consulting-transcriber.vercel.app` (il tuo indirizzo Vercel).
-   - Redirect URLs: aggiungi
-     - `https://consulting-transcriber.vercel.app/auth/callback`
-     - `https://consulting-transcriber-*-<nome-team-vercel>.vercel.app/auth/callback`
-       (per le anteprime; il nome del team è nell'indirizzo delle anteprime su Vercel).
+   - Redirect URLs: aggiungi **solo** `https://consulting-transcriber.vercel.app/auth/callback`.
+   - Non aggiungere indirizzi con asterisco (`*`): permetterebbero a un sito estraneo
+     su vercel.app di ricevere il tuo accesso. Il login si prova sull'indirizzo principale.
 2. Supabase → **Project Settings → API Keys**: copia **Project URL** e **Publishable key**.
-3. Vercel → progetto → **Settings → Environment Variables**, per Production e Preview:
+3. Vercel → progetto → **Settings → Environment Variables**, per Production:
    - `NEXT_PUBLIC_SUPABASE_URL` = Project URL
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = Publishable key
 4. Vercel → **Deployments** → ultima pubblicazione → **Redeploy**.

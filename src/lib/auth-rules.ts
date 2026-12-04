@@ -4,7 +4,8 @@
  */
 
 /** Pages reachable without login. Everything else requires an allowed, signed-in user. */
-const PUBLIC_PATHS = ["/login", "/auth/callback", "/privacy"] as const;
+// "/auth" covers the OAuth callback and sign-out (which must work with an expired session).
+const PUBLIC_PATHS = ["/login", "/auth", "/privacy"] as const;
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
@@ -22,7 +23,13 @@ export function getSafeRedirectPath(target: string | null | undefined): string {
     return HOME_PATH;
   }
   const url = new URL(target, PLACEHOLDER_ORIGIN);
-  if (url.origin !== PLACEHOLDER_ORIGIN || isPublicPath(url.pathname)) {
+  // A path like "/..//evil.example" normalizes to "//evil.example", which browsers
+  // treat as another site: reject any result that starts with two slashes.
+  if (
+    url.origin !== PLACEHOLDER_ORIGIN ||
+    url.pathname.startsWith("//") ||
+    isPublicPath(url.pathname)
+  ) {
     return HOME_PATH;
   }
   return `${url.pathname}${url.search}`;

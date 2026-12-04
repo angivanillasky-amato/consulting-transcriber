@@ -10,6 +10,8 @@ import { getSupabasePublicConfig } from "@/lib/supabase/config";
  */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
+  // Anti-caching headers Supabase asks for whenever auth cookies change.
+  let authCacheHeaders: Record<string, string> = {};
   const { url, publishableKey } = getSupabasePublicConfig();
 
   const supabase = createServerClient(url, publishableKey, {
@@ -23,6 +25,7 @@ export async function proxy(request: NextRequest) {
         cookiesToSet.forEach(({ name, value, options }) =>
           response.cookies.set(name, value, options),
         );
+        authCacheHeaders = headers;
         Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value));
       },
     },
@@ -40,8 +43,9 @@ export async function proxy(request: NextRequest) {
     loginUrl.search = "";
     loginUrl.searchParams.set("next", `${pathname}${search}`);
     const redirect = NextResponse.redirect(loginUrl);
-    // Keep any refreshed/cleared auth cookies on the redirect.
+    // Keep any refreshed/cleared auth cookies (and their anti-caching headers) on the redirect.
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    Object.entries(authCacheHeaders).forEach(([key, value]) => redirect.headers.set(key, value));
     return redirect;
   }
 

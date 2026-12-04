@@ -74,7 +74,7 @@ Ogni voce riporta: cosa si è deciso, perché, cosa costa se è sbagliata.
 
 ## 2026-12-04 — D8: chiavi Supabase solo nelle impostazioni di Vercel
 - **Deciso:** il titolare inserisce le chiavi nel progetto Vercel; le prove con chiavi vere
-  si fanno sugli indirizzi di anteprima di Vercel. Le chiavi non passano dalla chat né
+  si fanno sull'indirizzo Vercel di produzione (vedi passo 1: niente asterischi nei Redirect URLs). Le chiavi non passano dalla chat né
   dall'ambiente di sviluppo cloud.
 - **Se sbagliata:** prove più lente (~1 minuto per pubblicazione), nessun rischio di sicurezza.
 
@@ -85,4 +85,13 @@ Ogni voce riporta: cosa si è deciso, perché, cosa costa se è sbagliata.
 - **Cache Components di Next.js disattivato:** tutte le pagine sono private e personali, quindi
   la cache statica non porta vantaggi e complicherebbe il codice dell'accesso.
 - **Server Vercel a Francoforte** (`vercel.json`, regione `fra1`): elaborazione in UE.
+- **Regola per tutte le tabelle future:** ogni policy RLS deve richiedere sia il proprietario
+  dei dati (`user_id = auth.uid()`) sia `public.is_current_user_allowed()`, non solo
+  `to authenticated`. La chiave pubblica di Supabase è nota a chiunque: senza questa regola un
+  account rimosso dall'elenco potrebbe ancora leggere i propri dati tramite l'API del database.
+- **Nessun indirizzo con asterisco tra i Redirect URLs di Supabase:** un sito estraneo su
+  vercel.app con un nome simile potrebbe ricevere il codice di accesso. Il login si prova
+  sull'indirizzo di produzione; se serviranno le anteprime, si userà un dominio proprio.
+- **"Esci"** chiude la sessione solo sul dispositivo in uso; un indirizzo tolto dall'elenco
+  perde invece le sessioni su tutti i dispositivi.
 - **Se sbagliate:** basso costo; si cambiano in un punto.

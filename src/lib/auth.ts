@@ -26,7 +26,8 @@ export async function requireAllowedUser(): Promise<CurrentUser> {
     throw new Error(`Allowlist check failed: ${error.message}`);
   }
   if (isAllowed !== true) {
-    await supabase.auth.signOut();
+    // Revokes the user's sessions on all devices.
+    await supabase.auth.signOut({ scope: "global" });
     redirect("/login?error=not_allowed");
   }
 

@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "format": "prettier --write src supabase/**/*.sql --ignore-unknown"
+    "format": "prettier --write src"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
